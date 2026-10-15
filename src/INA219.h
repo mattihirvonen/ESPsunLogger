@@ -24,6 +24,7 @@ class INA219
 
         int        shunt_uV();
         int        bus_mV();
+        int        config( int period_ms );
 
         int16_t    reg( int arg, uint8_t reg, uint16_t value );
         uint16_t   readRegister( uint8_t reg);
