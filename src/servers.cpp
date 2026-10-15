@@ -151,7 +151,7 @@ static int print_logdata(  telnetServer_t::telnetConnection_t *tcn )
         float current =  logger.data[i].mA / 1000.0;    // Scale to [A]
         float Tdiff   =  logger.data[i].dT / 1000.0;    // Scale to [ms]
 
-        snprintf (buf, sizeof(buf), "%.3f %.3f %.3f %.3f\r\n", time_s, voltage, current, Tdiff);
+        snprintf (buf, sizeof(buf), "%.3f %6.3f %6.3f %.3f\r\n", time_s, voltage, current, Tdiff);
         if (tcn->sendString (buf) <= 0) {
             return 1;
         }
