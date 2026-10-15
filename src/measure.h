@@ -33,6 +33,14 @@ typedef struct
 } logger_t;
 
 
+typedef struct
+{
+  float   voltage;         // [V]
+  float   current;         // [A]
+  double  cumulative;      // [As]
+} battery_t;
+
+
 void      taskMeasure( void UNUSED *pvParameters );
 void      measure_start( uint32_t seconds );
 uint32_t  measure_period( uint32_t ms );

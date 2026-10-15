@@ -146,7 +146,7 @@ static void loop_mqtt_broker_picoMQTT( void )
     if ( accesspoint )  {  mqttPicoServer->loop();  }
     else                {  mqttPicoClient->loop();  }
 
-    #if 1
+    #if 0
     if (random(10000) == 0) {
         static int counter = 0;
         Serial.printf("picomqtt: publish %d\r\n", ++counter );

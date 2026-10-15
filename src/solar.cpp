@@ -10,7 +10,12 @@
 
 extern   int          ADCref;        // Calibration value: Measured "adcValue.diff" [mV] at SPmax (2100)
 extern   adcValue_t   adcValue;      // Work space variable (filtered ADC data)
+extern   battery_t    battery;
 extern   MQTTClient   mqttClient;            // "public" for "solar" 
+
+void  publish_battery( void );
+void  publish_solar( int solarIntensity, float cumulative );
+void  publish_solar_data( int solarIntensity, float cumulative, int counter, int adcData_diff );
 
 
 // Return value: 1.0 per each 100% of sun intensity hour
@@ -35,7 +40,6 @@ void loop_solar_intensity( int32_t now )
     static int      counter  = 0;
     static int32_t  sum      = 0;
     static int32_t  previous = 0;
-           char     line[256];
 
     // Publish MQTT message every 1 seconds (PERIOD)
     if ( (int32_t)(now - previous) < PERIOD ) {
@@ -53,11 +57,51 @@ void loop_solar_intensity( int32_t now )
     }
     sum += solarIntensity;    // Overflow after few years
 
-    String topic      = MQTT_TOPIC;
-    String jsonTopic  = "solar/jdata";
     float  cumulative = cumulative_sum( sum );
 
-    // Produce Octave and GnuPlot compatible data row
+    #if defined(ESP32S3)  ||  defined(CONFIG_IDF_TARGET_ESP32S3)
+    publish_battery();
+    #else
+    publish_solar( solarIntensity, cumulative );
+    publish_solar_data(  solarIntensity, cumulative, counter, adcData_diff );
+    #endif
+}
+
+
+// Publish battery (JSON) data - Use PicoMQTT library wrapper
+void publish_battery( void )
+{
+    String  jsonTopic = "battery/jdata";
+    char    line[256];
+    float   Ah = battery.cumulative / 3600.0;
+
+    snprintf( line, sizeof(line), "{ \"voltage\": %.2f, \"current\": %.2f, \"cumulative\": %.3f }",
+              battery.voltage, battery.current, Ah );
+    mqtt_publish( jsonTopic.c_str(), line );
+
+    Serial.printf("Message published:        %s\r\n", line);
+}
+
+
+// Publish solar (JSON) data - Use PicoMQTT library wrapper
+void publish_solar( int solarIntensity, float cumulative )
+{
+    String  jsonTopic = "solar/jdata";
+    char    line[256];
+
+    snprintf( line, sizeof(line), "{ \"intensity\": %3d, \"cumulative\": %.2f }", solarIntensity, cumulative );
+    mqtt_publish( jsonTopic.c_str(), line );
+
+    Serial.printf("Message published:        %s\r\n", line);
+}
+
+
+// Produce Octave and GnuPlot compatible data row
+void publish_solar_data( int solarIntensity, float cumulative, int counter, int adcData_diff )
+{
+    String topic = MQTT_TOPIC;
+    char   line[256];
+
     #if 1
     snprintf( line, sizeof(line), "%5d  %.2f  %6d  %4d  %4d  %4d  %4d",
               solarIntensity, cumulative, counter, adcData_diff, adcValue.panel, adcValue.diode,
@@ -73,9 +117,4 @@ void loop_solar_intensity( int32_t now )
     #else
     mqtt_publish( topic.c_str(), line );  // Use PicoMQTT library wrapper
     #endif
-
-    snprintf( line, sizeof(line), "{ \"intensity\": %3d, \"cumulative\": %.2f }", solarIntensity, cumulative );
-    mqtt_publish( jsonTopic.c_str(), line );  // Use PicoMQTT library wrapper
-
-    Serial.printf("Message published:        %s\r\n", line);
 }

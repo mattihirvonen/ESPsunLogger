@@ -59,6 +59,7 @@ adcValue_t    adcValue;             // Work space variable (filtered ADC data)
 //
 logger_t      logger;
 loggerData_t  loggerData[LOGSIZE];
+battery_t     battery;
 
 //-----------------------------------------------------------------------------------------
 
@@ -121,7 +122,7 @@ void taskMeasure( void UNUSED *pvParameters )
     // Wire transfer 27 bits per register access
     if ( INA.begin()  )  { Serial.println("I2C connect to INA ok");                        }
     else                 { Serial.println("Could not I2C connect to INA. Fix and Reboot"); }
-
+    
     // Set INA219 chip mode continuous 16 samples averaging (+-320 mV)
     INA.reset();
 
@@ -181,11 +182,44 @@ static void measure_solar( void )
 //-----------------------------------------------------------------------------------------
 // Logger functions to measure voltage and current using INA219 or INA226
 
+int measure_INA( int32_t *mV, int32_t *mA )
+{
+    # if 1
+    if ( ! INA.isConnected() ) {
+        *mV  = 0;
+        *mA  = 0;
+        return 0;
+    }
+    #endif
+    int offset = -10;      // [uV]
+    int Rshunt = 100;      // [mOhm]
+    //
+    int uV = INA.shunt_uV() - offset;
+
+    *mA = uV / Rshunt;
+    *mV = INA.bus_mV();
+    return 1;
+}
+
+
+void measure_battery( int32_t mV, int32_t mA )
+{
+    float      ms = pdTICKS_TO_MS( xTaskPeriod );
+    float current = mA;
+    float voltage = mV;
+
+    battery.current = current / 1000.0;
+    battery.voltage = voltage / 1000.0;
+    battery.cumulative += (ms / 1000.0) * battery.current; // [As]
+}
+
+
 // Set logging sample rate to "ms"
 uint32_t measure_period( uint32_t ms )
 {
     if ( ms ) {
         xTaskPeriod = pdMS_TO_TICKS( ms );
+        INA.config( ms );
     }
     else {
         ms = pdTICKS_TO_MS( xTaskPeriod );        
@@ -224,14 +258,14 @@ static void measure_logger( void )
             int64_t  us_now  = esp_timer_get_time(); // [us]
             int32_t  us_diff = us_now - us_prev;
                      us_prev = us_now;
+            int32_t  mV, mA;
+
+    if ( ! measure_INA(&mV, &mA) ) {
+        return;
+    }
+    measure_battery( mV, mA );
 
     if ( ! logger.run ) {
-         return;
-    }
-    if ( ! INA.isConnected() ) {
-         logger.run = 0;
-         logger.count = 0;
-         logger.samples = 0;
          return;
     }
     if ( logger.count >= logger.samples ) {
@@ -239,12 +273,6 @@ static void measure_logger( void )
          Serial.println("\r\nMeasure stop");
          return;
     }
-    int offset = -10;      // [uV]
-    int Rshunt = 100;      // [mOhm]
-
-    int uV = INA.shunt_uV() - offset;
-    int mA = uV / Rshunt;
-    int mV = INA.bus_mV();
 
     logger.data[ logger.count ].mV = mV;
     logger.data[ logger.count ].mA = mA;
