@@ -1,22 +1,33 @@
 # Some Home Assistant Apps
 Home Assistant's own (standard) default history is useful to check sensors's time history. But there are available more sophisticated graphics card to visialize measurement history data. 
 
+
 ## Some Official Apps
 Select from left sidebar: *Settings / Devices & services*
 - File editor (installed - easy in "daily use")
 - HACS (installed - HA Community Services "installation tool")
   - https://www.home-assistant.io/docs/quality_scale/#-custom
-- System Monitor (installed - disk free etc... - not yet configured)
+- System Monitor (installed - more disk free etc... type info)
   - https://www.home-assistant.io/integrations/systemmonitor/
 - ESPhome (installed - ESP CPU application builder)
 - Mosquitto Broker (installed, but currently use more generic container/VM in QNAP)
 - Let's Encrypt
 
 Following apps are "the must":
-- File editor, HACS and System monitor
+-**File editor** and **HACS**
 
 Optionally is suggested to install also:
-- ESPhome
+- **ESPhome** and **System monitor**
+
+
+## Enable Some Disabled Entities
+Use "Settings / Devices & services / Entities" to enable disabled entities like
+- Entity: Home Assistant Host / Disk Free
+- Entity: Home Assistant Host / Disk Used
+- Entity: Home Assistant Supervisor / CPU percent
+- Entity: Home Assistant Supervisor / Memory percent
+- Entity: System Monitor / ....
+
 
 ## Graphics Cards (HACS)
 History graph card
@@ -35,6 +46,7 @@ Apex Charts
 - https://smarthomescene.com/guides/
 - https://smarthomescene.com/guides/apexcharts-card-advanced-graphs-for-your-home-assistant-ui/
 
+
 ## Editors (HACS)
 Blueprint Studio for Home Assistant
 - https://github.com/ha-china/blueprint-studio
@@ -43,12 +55,14 @@ Studio Code Server (installed)
 - https://github.com/hassio-addons/app-vscode
 - https://community.home-assistant.io/t/statistics-graph-chart-card/996225
 
+
 ## Other Interesting Apps (HACS)
 - FTP (server, installed)
 - InfluxDB v1 (0.6 GB) (installed but stoped, use CPU/memory resources)
 - Grafana  (1.9 GB) (installed but stoped, use CPU/memory resources)
 - MQTT Explorer (use more generic Windows PC version)
 - Node-RED (currently use Docker container in QNAP's Container Station to visualize data - currently no plan to make automation integrations in HA)
+
 
 ## Cleanup Tool(s) (HACS)
 Home Assistant Cleanup Tool (to Remove Devices & Entities)

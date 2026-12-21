@@ -28,3 +28,6 @@ Install following palettes
 ## Some Guides
 - https://dashboard.flowfuse.com/nodes/widgets/ui-chart#line-chart
 - https://nodered.org/docs/user-guide/writing-functions
+- https://stevesnoderedguide.com/securing-node-red-ssl
+- https://nodejs.org/api/documentation.html
+
