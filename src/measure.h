@@ -18,9 +18,9 @@ typedef struct
 
 typedef struct
 {
+  uint32_t   us;     // sample time
   uint16_t   mV;
   int16_t    mA;
-  int16_t    dT;     // [us] jitter measure
 } loggerData_t;
 
 
@@ -29,6 +29,7 @@ typedef struct
   uint32_t      run;       // Start or run logger
   uint32_t      samples;   // Log size of samples to measure
   uint32_t      count;     // Runtime current count of samples
+  uint32_t      start;     // Start time stamp [us]
   loggerData_t  *data;
 } logger_t;
 

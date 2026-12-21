@@ -146,12 +146,11 @@ static int print_logdata(  telnetServer_t::telnetConnection_t *tcn )
     for (int i = 0; i < logger.samples; i++)
     {
         char  buf [80];
-        float time_s  = (period_ms * i)    / 1000.0;    // Scale to [s]
+        float time_s  =  logger.data[i].us / 1000000.0; // Scale to [s]
         float voltage =  logger.data[i].mV / 1000.0;    // Scale to [V]
         float current =  logger.data[i].mA / 1000.0;    // Scale to [A]
-        float Tdiff   =  logger.data[i].dT / 1000.0;    // Scale to [ms]
-
-        snprintf (buf, sizeof(buf), "%.3f %6.3f %6.3f %.3f\r\n", time_s, voltage, current, Tdiff);
+    
+        snprintf (buf, sizeof(buf), "%.6f %6.3f %6.3f %.3f\r\n", time_s, voltage, current);
         if (tcn->sendString (buf) <= 0) {
             return 1;
         }
@@ -193,7 +192,7 @@ static int write_logfile (char *filename, telnetServer_t::telnetConnection_t *tc
         columns[0] = period_ms * i;
         columns[1] = logger.data[i].mV;
         columns[2] = logger.data[i].mA;
-        columns[3] = logger.data[i].dT;
+        columns[4] = (i > 0) ? logger.data[i].us - logger.data[i-1].us : 0;
 
         // Convert int32 to 32 bits "float" binary in log file
         // Simplify file format to 32 bit floats, which are easy to read into Octave.

@@ -13,9 +13,9 @@
 #define TASK_PERIOD   50     // in tick(s) [ms]
 
 #if defined(ESP32S3)  ||  defined(CONFIG_IDF_TARGET_ESP32S3)
-#define LOGSIZE     30000    // Data rows (*3 colums *2 bytes)
+#define LOGSIZE     28000    // Data rows (3 colums contains 8 bytes)
 #else
-#define LOGSIZE     10000    // Data rows (*3 colums *2 bytes)
+#define LOGSIZE      8000    // Data rows (3 colums contains 8 bytes)
 #endif
 
 static  TickType_t  xTaskPeriod = pdMS_TO_TICKS( TASK_PERIOD );
@@ -245,6 +245,7 @@ void measure_start( uint32_t seconds )
     memset( logger.data, 0, LOGSIZE * sizeof(loggerData_t) );
     logger.samples = samples;
     logger.count = 0;
+    logger.start = 0;
     logger.run = 1;
     Serial.println("\r\nMeasure start");
     return;
@@ -268,14 +269,17 @@ static void measure_logger( void )
     if ( ! logger.run ) {
          return;
     }
+    if ( ! logger.start ) {
+        logger.start = us_now;
+    }
     if ( logger.count >= logger.samples ) {
          logger.run = 0;
          Serial.println("\r\nMeasure stop");
          return;
     }
 
+    logger.data[ logger.count ].us = us_now - logger.start;
     logger.data[ logger.count ].mV = mV;
     logger.data[ logger.count ].mA = mA;
-    logger.data[ logger.count ].dT = us_diff;
     logger.count++;    
 }
