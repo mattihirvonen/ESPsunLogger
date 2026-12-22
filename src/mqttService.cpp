@@ -12,10 +12,11 @@
 #define  sMQTT       0
 
 static void setup_mqtt_broker_picoMQTT( int wifi_accesspoint );
-static void setup_mqtt_broker_sMQTT( void );
-
 static void loop_mqtt_broker_picoMQTT( void );
+/*
+static void setup_mqtt_broker_sMQTT( void );
 static void loop_mqtt_broker_sMQTT( void );
+*/
 
 
 void setup_mqtt_service( int wifi_accesspoint )
@@ -76,7 +77,7 @@ void mqtt_set_callback( mqtt_callback_t callback_func )
 
 void mqtt_subscribe( const char * topic )
 {
-    const char * payload = NULL;
+//  const char * payload = NULL;
 
     if ( accesspoint )
     {

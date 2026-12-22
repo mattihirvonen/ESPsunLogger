@@ -255,10 +255,10 @@ void measure_start( uint32_t seconds )
 // Logger's "work horse" to collect data into "loggerData[]"
 static void measure_logger( void )
 {
-    static  int64_t  us_prev;
             int64_t  us_now  = esp_timer_get_time(); // [us]
-            int32_t  us_diff = us_now - us_prev;
-                     us_prev = us_now;
+//  static  int64_t  us_prev;
+//          int32_t  us_diff = us_now - us_prev;
+//                   us_prev = us_now;
             int32_t  mV, mA;
 
     if ( ! measure_INA(&mV, &mA) ) {
