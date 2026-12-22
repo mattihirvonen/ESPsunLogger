@@ -1,11 +1,7 @@
 
-Build Problems
-==============
-Current new toolhain and library have build errors.
-- toolchain g++ 15.2 and
-- library ESP32_Multitasking_Network_Suite
 
-Verified succesful PIOARDUINO build process with
+Verified succesful PIOARDUINO build
+===================================
 - "esp32dev" board
 - using g++ v14.2
 - using following libraries
