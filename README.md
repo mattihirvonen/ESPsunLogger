@@ -56,15 +56,20 @@ Application can build using
 - VSCode + PIOARDUINO
 
 ### External Libraries
-Application use following libraries
-- *LightweightSTL* library offers servers for telnet, FTP, NTP client and thread safe FS
+Application use following libraries (read also configuration file "*platformio.ini*")
+- *ESP32_Multitasking_Network_Suite* offers servers for telnet, FTP, NTP client and thread safe FS
+- *LightweightSTL* library (companion to ESP32_Multitasking_Network_Suite)
 - *ThreadSafePing* library (companion to LightweightSTL)
-- *Streaming* library by Mikal Hart (companion to LightweightSTL
-- *wolfssl* library (companion to LightweightSTL
+- *Streaming* library by Mikal Hart (companion to LightweightSTL)
+- *wolfssl* library (companion to LightweightSTL)
 - *PicoMQTT* library (broker + client, active use, works in AP and STA modes)
 - *sMQTTBbroker* library (broker, not active)
 - *MQTT* MQTT library by Joel Gaehwiler (client, not active use, do not work when ESP32 is AP)
 - *PubSubClient* MQTT library by Nick O'Leary (client, obsolete, not used any more)
+
+Bojan Jurca's libraries are included as ZIP files into project's "*libdeps*" subdirectory,
+where you can pick ZIP library files for Arduino IDE/CLI tool (same taged ZIP files from GitHub).
+- https://github.com/BojanJurca
 
 ### Data Post Prosessing And Visualization
 Read file *linux/README.md*
@@ -85,7 +90,8 @@ Look also using browser following sites web URL ( https://... )
 - https://www.hivemq.com/blog/
 - https://www.hivemq.com/mqtt-toolbox/
 
-HiveMQ site have many (generic) interesting artichles about MQTT
+HiveMQ site have many (generic) interesting artichles about MQTT.
+For more testing it is suggested to found own (local) MQTT broker for example using docker or virtual machine.
 
 ### Example commands to Testing MQTT Server Message Passing
 - http://www.steves-internet-guide.com/mosquitto_pub-sub-clients/
@@ -96,5 +102,7 @@ MQTT Explorer (windows, portable app no install)
 - https://mqtt-explorer.com/
 
 ### ToDo...
-- Add some info to project how to use GnuPlot for data visualization
+- Add some info to project how to use GnuPlot and Octave for data visualization
 - daily/hourly sun intensity history
+- Octave functions to calculate theoretical sun irritation to geographical location
+  and solar panel with fixed orientation
